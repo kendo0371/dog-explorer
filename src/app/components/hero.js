@@ -12,6 +12,7 @@ import {
   Thunder,
 } from "./icons/icons";
 import { hrefWith } from "./url";
+import { fetchDogApi } from "./api";
 
 const heroNames = [
   "Sunny Cooper",
@@ -22,18 +23,17 @@ const heroNames = [
 ];
 
 async function loadHeroImage() {
-  const res = await fetch("https://dog.ceo/api/breed/husky/images/random");
-  const result = await res.json();
+  const image = await fetchDogApi("breed/husky/images/random");
 
   return {
-    image: result.message,
+    image,
     name: heroNames[Math.floor(Math.random() * heroNames.length)],
   };
 }
 
 export async function Hero({ params }) {
   const hero = await loadHeroImage();
-  const next = Number(params.hero ?? 0) + 1;
+  const nextHeroNumber = Number(params.hero ?? 0) + 1;
 
   return (
     <section
@@ -66,7 +66,7 @@ export async function Hero({ params }) {
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link
               className="inline-flex items-center gap-1 px-10 py-4 rounded-full bg-amber-500 text-amber-950 font-semibold text-sm transition-transform hover:scale-105 active:scale-95 shadow-md"
-              href={hrefWith(params, { hero: next })}
+              href={hrefWith(params, { hero: nextHeroNumber })}
               scroll={false}>
               <Shuffle />
               <span>Show Another</span>

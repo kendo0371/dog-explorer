@@ -4,6 +4,7 @@ import Link from "next/link";
 import logo from "./images/logo.png";
 import { MoonIcon, SearchIcon, SunIcon } from "./icons/icons";
 import { hrefWith, HiddenParams } from "./url";
+import { fetchDogApi } from "./api";
 
 export function Header({ params }) {
   return (
@@ -82,9 +83,8 @@ async function SearchBox({ params }) {
 
   let matches = [];
   if (search !== "") {
-    const res = await fetch("https://dog.ceo/api/breeds/list/all");
-    const result = await res.json();
-    matches = Object.keys(result.message)
+    const breeds = (await fetchDogApi("breeds/list/all")) ?? {};
+    matches = Object.keys(breeds)
       .filter((breed) => breed.includes(search))
       .slice(0, 8);
   }

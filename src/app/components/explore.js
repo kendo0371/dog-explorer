@@ -3,6 +3,7 @@ import Image from "next/image";
 import Form from "next/form";
 import Link from "next/link";
 import { hrefWith, HiddenParams } from "./url";
+import { fetchDogApi } from "./api";
 
 const dogBreeds = [
   { name: "Labradoodle", value: "labradoodle" },
@@ -40,25 +41,21 @@ const profiles = [
   },
 ];
 
-async function randomImage(breed) {
-  const res = await fetch(`https://dog.ceo/api/breed/${breed}/images/random`);
-  const result = await res.json();
-  return result.message;
+function fetchRandomImage(breed) {
+  return fetchDogApi(`breed/${breed}/images/random`);
 }
 
 async function loadCards(breed) {
   if (breed === "all") {
-    const links = await Promise.all(defaultBreeds.map(randomImage));
-    return links.map((link, i) => ({
-      link,
-      title: breedName(defaultBreeds[i]),
-    }));
+    const links = await Promise.all(defaultBreeds.map(fetchRandomImage));
+    return links
+      .map((link, i) => ({ link, title: breedName(defaultBreeds[i]) }))
+      .filter((card) => card.link);
   }
 
-  const res = await fetch(`https://dog.ceo/api/breed/${breed}/images/random/3`);
-  const result = await res.json();
-  if (result.status !== "success") return [];
-  return result.message.map((link) => ({ link, title: breedName(breed) }));
+  const links = await fetchDogApi(`breed/${breed}/images/random/3`);
+  if (!links) return [];
+  return [...new Set(links)].map((link) => ({ link, title: breedName(breed) }));
 }
 
 export async function Explore({ params }) {
@@ -149,7 +146,11 @@ export async function Explore({ params }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-          <Dogs dogs={shownDogs} />
+          {shownDogs.length === 0 ?
+            <p className="col-span-full text-center text-stone-300 text-sm">
+              Нохой олдсонгүй. Өөр үүлдэр сонгоод үзээрэй.
+            </p>
+          : <Dogs dogs={shownDogs} />}
         </div>
       </div>
     </section>
@@ -172,7 +173,6 @@ function Option({ value }) {
             {breed.name}
           </option>
         ))}
-        {/* baihgui ym haiwal nemj haruulna */}
         {value !== "all" && !dogBreeds.some((b) => b.value === value) && (
           <option value={value}>{breedName(value)}</option>
         )}
@@ -224,8 +224,8 @@ function BreedButton({ breed, active, href }) {
 function Dogs({ dogs }) {
   return (
     <>
-      {dogs.map((dog, i) => (
-        <Dog dog={dog} key={i} />
+      {dogs.map((dog) => (
+        <Dog dog={dog} key={dog.link} />
       ))}
     </>
   );
